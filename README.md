@@ -30,7 +30,8 @@ Intinya:
 
 ## Fitur
 
-- Daftar semua paket sistem terpasang, tombol **Hapus (pm)** dan **Hapus /system (overlay)**.
+- Daftar semua paket sistem terpasang + pencarian, tombol **Hapus (pm)** dan **Hapus /system (overlay)**.
+- Tab **Preset**: 55 bloat Samsung OneUI (Bixby, AR Zone, Facebook app manager, Microsoft, Google extras) dengan badge `safe`/`risky` + tombol **Hapus semua preset aman**.
 - Mode manual: ketik nama paket apa pun.
 - Tab **Pulihkan**: daftar yang sudah dihapus + **Pulihkan semua**.
 - Akses root berlapis: `ksu.exec` → `magisk.exec` → WebUIX → helper daemon `busybox httpd 127.0.0.1:8083` → panel manual (`su -c`).
