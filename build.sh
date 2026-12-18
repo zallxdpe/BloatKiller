@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 VERSION=$(grep '^version=' module.prop | cut -d= -f2)
+mkdir -p release
 OUT="release/BloatKiller-${VERSION}.zip"
 rm -f "$OUT"
 # hanya file modul: module.prop, customize.sh, service.sh, uninstall.sh, scripts/, webroot/, presets/
