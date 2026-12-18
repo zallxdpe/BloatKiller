@@ -35,3 +35,5 @@ code{background:#1a1a1a;padding:1px 4px;border-radius:4px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px}
 .modal-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:360px;width:100%}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.search{background:#1a1a1a;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;width:100%}
+select.search{font-family:inherit;max-width:160px}
