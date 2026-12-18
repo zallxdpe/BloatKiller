@@ -17,7 +17,7 @@ jobs:
       - name: Jalankan test suite
         run: node tests/run.js
       - name: Build zip modul
-        run: ./build.sh
+        run: sh build.sh
       - name: Upload artifact zip
         uses: actions/upload-artifact@v4
         with:
