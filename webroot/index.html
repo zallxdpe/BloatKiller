@@ -14,6 +14,7 @@
 
 <nav>
   <button class="tab active" data-tab="apps">Aplikasi</button>
+  <button class="tab" data-tab="preset">Preset</button>
   <button class="tab" data-tab="manual">Manual</button>
   <button class="tab" data-tab="restore">Pulihkan</button>
   <button class="tab" data-tab="info">Info</button>
@@ -23,10 +24,30 @@
   <!-- TAB APLIKASI -->
   <section id="tab-apps" class="tabpane active">
     <div class="toolbar">
+      <input id="app-search" type="text" class="search" placeholder="Cari paket…" autocomplete="off" spellcheck="false">
       <button id="btn-refresh" class="btn">Muat ulang</button>
-      <span id="apps-count" class="muted"></span>
     </div>
+    <div class="toolbar"><span id="apps-count" class="muted"></span></div>
     <div id="apps-list" class="list"></div>
+  </section>
+
+  <!-- TAB PRESET -->
+  <section id="tab-preset" class="tabpane">
+    <div class="toolbar">
+      <input id="preset-search" type="text" class="search" placeholder="Cari preset…" autocomplete="off" spellcheck="false">
+      <select id="preset-cat" class="search">
+        <option value="">Semua kategori</option>
+        <option value="samsung">Samsung</option>
+        <option value="google">Google</option>
+        <option value="other">Facebook/Microsoft/dll</option>
+      </select>
+    </div>
+    <div class="toolbar">
+      <button id="btn-preset-safe" class="btn">Hapus semua preset aman (terpasang)</button>
+      <span id="preset-count" class="muted"></span>
+    </div>
+    <p class="muted">Badge <span class="badge">risky</span> = bisa mengganggu fitur (detail di tab Info). Hanya paket yang terpasang di HP yang ditampilkan.</p>
+    <div id="preset-list" class="list"></div>
   </section>
 
   <!-- TAB MANUAL -->
@@ -78,6 +99,7 @@
 </div>
 
 <div id="toast" class="toast hidden"></div>
+<script src="presets.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
