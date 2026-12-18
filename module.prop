@@ -1,0 +1,6 @@
+id=bloatkiller
+name=BloatKiller
+version=v0.1.0-dev
+versionCode=1
+author=zallxdpe
+description=Hapus bloatware/system app Samsung secara systemless (hilang dari launcher, bukan cuma disable). Dua metode: pm uninstall --user 0 (instan, restore mudah) + overlay .replace Magisk (hapus dari /system, butuh reboot). WebUI offline, preset Samsung OneUI, blacklist paket krusial, restore massal, log permanen /data/adb/bloatkiller/removed.tsv.
