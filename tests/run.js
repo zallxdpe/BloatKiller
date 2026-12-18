@@ -256,5 +256,52 @@ test('T71 CI workflow ada & jalankan test node', () => {
 });
 test('T72 CI punya step build zip', () => contains(read('.github/workflows/ci.yml'), 'build.sh'));
 
+
+console.log('== Fitur preset & pencarian (fase 2) ==');
+test('T73 presets.js ada & valid', () => { execFileSync('node', ['--check', 'webroot/presets.js'], { cwd: ROOT }); });
+test('T74 presets.js sinkron 1:1 dengan presets.tsv', () => {
+  const m = /window\.BK_PRESETS = \[([\s\S]*?)\];/.exec(read('webroot/presets.js'));
+  assert(m, 'var BK_PRESETS tidak ketemu');
+  const js = m[1].match(/\{ p:"([^"]+)", l:"([^"]+)", r:"([^"]+)", c:"([^"]+)" \}/g) || [];
+  eq(js.length, presets.length, 'jumlah entri');
+  js.forEach((obj, i) => {
+    const g = /\{ p:"([^"]+)", l:"([^"]+)", r:"([^"]+)", c:"([^"]+)" \}/.exec(obj);
+    eq(g[1], presets[i][0], 'baris ' + i + ' pkg');
+    eq(g[2], presets[i][1], 'baris ' + i + ' label');
+    eq(g[3], presets[i][2], 'baris ' + i + ' risk');
+    eq(g[4], presets[i][3], 'baris ' + i + ' cat');
+  });
+});
+test('T75 index.html punya tab preset & input pencarian', () => {
+  const h = read('webroot/index.html');
+  contains(h, 'tab-preset');
+  contains(h, 'app-search');
+  contains(h, 'preset-search');
+  contains(h, 'preset-cat');
+});
+test('T76 index.html memuat presets.js sebelum app.js', () => {
+  const h = read('webroot/index.html');
+  const ip = h.indexOf('presets.js'), ia = h.indexOf('app.js');
+  assert(ip !== -1 && ia !== -1 && ip < ia, 'urutan script salah');
+});
+test('T77 app.js merender preset dgn badge risk & status terpasang', () => {
+  const a = read('webroot/app.js');
+  contains(a, 'BK_PRESETS');
+  contains(a, "ps.r === 'risky'");
+  contains(a, 'tidak terpasang');
+});
+test('T78 app.js filter pencarian aplikasi', () => {
+  const a = read('webroot/app.js');
+  contains(a, 'app-search');
+  contains(a, "it.p.indexOf(STATE.query)");
+});
+test('T79 app.js batch hapus preset aman hanya safe', () => {
+  const a = read('webroot/app.js');
+  contains(a, "ps.r === 'safe'");
+  contains(a, 'batchDeleteSafe');
+  contains(a, 'isProtected(ps.p)');
+});
+test('T80 app.js filter kategori preset', () => contains(read('webroot/app.js'), 'presetCat'));
+
 console.log(`\nTotal: ${pass} PASS, ${fail} FAIL`);
 if (fail > 0) { failures.forEach(f => console.log('  FAILED: ' + f)); process.exit(1); }
