@@ -72,7 +72,7 @@ test('T09 webroot lengkap (index.html, style.css, app.js, cgi)', () => {
   ['webroot/index.html', 'webroot/style.css', 'webroot/app.js', 'webroot/cgi-bin/bk', 'scripts/bk_applier.sh', 'scripts/bk_daemon.sh', 'scripts/bk_blacklist.txt'].forEach(p => assert(exists(p), p));
 });
 test('T10 module.prop di dalam zip build (build.sh jalan)', () => {
-  const out = sh('./build.sh');
+  const out = sh('sh build.sh');
   contains(out, 'OK: release/', 'build output');
 });
 
