@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Jalankan test suite
+        run: node tests/run.js
+      - name: Build zip modul
+        run: ./build.sh
+      - name: Upload artifact zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloatkiller-zip
+          path: release/*.zip
