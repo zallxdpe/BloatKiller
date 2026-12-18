@@ -13,7 +13,10 @@
     packages: [],
     removed: [],
     blacklist: [],
-    busy: false
+    busy: false,
+    query: '',
+    presetQuery: '',
+    presetCat: ''
   };
 
   // ---------- util ----------
@@ -207,7 +210,9 @@
     var box = $('apps-list');
     box.textContent = '';
     var n = 0;
-    STATE.packages.forEach(function (it) {
+    STATE.packages.filter(function (it) {
+      return !STATE.query || it.p.indexOf(STATE.query) !== -1;
+    }).forEach(function (it) {
       var prot = isProtected(it.p);
       var r = row(box, 'row');
       var name = document.createElement('div');
@@ -236,6 +241,71 @@
       n++;
     });
     $('apps-count').textContent = n + ' paket sistem';
+  }
+  function renderPresets() {
+    var box = $('preset-list');
+    box.textContent = '';
+    var installed = {};
+    STATE.packages.forEach(function (it) { installed[it.p] = it; });
+    var n = 0;
+    var shown = 0;
+    window.BK_PRESETS.forEach(function (ps) {
+      var it = installed[ps.p];
+      var matchQ = !STATE.presetQuery || ps.p.indexOf(STATE.presetQuery) !== -1 || ps.l.toLowerCase().indexOf(STATE.presetQuery) !== -1;
+      var matchC = !STATE.presetCat || ps.c === STATE.presetCat;
+      if (ps.r !== 'safe' && !it) { n++; return; } // risky yg tidak terpasang: hitung saja
+      n++;
+      if (!matchQ || !matchC) return;
+      var r = row(box, 'row');
+      var name = document.createElement('div');
+      name.className = 'pkg';
+      name.textContent = ps.l + ' (' + ps.p + ')';
+      r.appendChild(name);
+      var bRisk = document.createElement('span');
+      bRisk.className = 'badge' + (ps.r === 'risky' ? ' risky' : '');
+      bRisk.textContent = ps.r === 'risky' ? 'risky' : 'safe';
+      r.appendChild(bRisk);
+      if (!it) {
+        var bNa = document.createElement('span');
+        bNa.className = 'badge';
+        bNa.textContent = 'tidak terpasang';
+        r.appendChild(bNa);
+      }
+      var act = document.createElement('div');
+      act.className = 'actions';
+      var btn = document.createElement('button');
+      btn.className = 'btn small danger';
+      btn.textContent = 'Hapus pm';
+      btn.disabled = !it || isProtected(ps.p) || STATE.busy;
+      btn.onclick = function () { askDelete('pm', ps.p); };
+      act.appendChild(btn);
+      r.appendChild(act);
+      shown++;
+    });
+    $('preset-count').textContent = shown + ' dari ' + n + ' preset';
+  }
+  async function batchDeleteSafe() {
+    var installed = {};
+    STATE.packages.forEach(function (it) { installed[it.p] = it; });
+    var targets = window.BK_PRESETS.filter(function (ps) {
+      return ps.r === 'safe' && installed[ps.p] && !isProtected(ps.p);
+    }).map(function (ps) { return ps.p; });
+    if (!targets.length) { toast('Tidak ada preset aman yang terpasang'); return; }
+    confirmModal('Hapus ' + targets.length + ' preset aman?',
+      'Semua dihapus dengan metode pm (restore mudah). Bixby, Facebook app manager, AR Zone, dll. Lanjut?',
+      async function (yes) {
+        if (!yes) return;
+        var ok = 0, fail = 0;
+        for (var i = 0; i < targets.length; i++) {
+          var r = await op({ action: 'delete', method: 'pm', pkg: targets[i] });
+          if (r.ok) ok++; else fail++;
+          if (i % 5 === 0) toast('Progres: ' + (i + 1) + '/' + targets.length);
+        }
+        toast('Selesai: ' + ok + ' terhapus' + (fail ? ', ' + fail + ' gagal' : ''));
+        await refreshRemoved();
+        await refreshApps();
+        renderPresets();
+      });
   }
   function renderRemoved() {
     var box = $('removed-list');
@@ -304,7 +374,7 @@
   }
   async function refreshApps() {
     var r = await op({ action: 'list' });
-    if (r.ok) { STATE.packages = r.packages || []; renderApps(); }
+    if (r.ok) { STATE.packages = r.packages || []; renderApps(); if (window.BK_PRESETS) renderPresets(); }
     else toast('Gagal memuat daftar paket');
   }
   async function refreshRemoved() {
@@ -388,6 +458,20 @@
     if (!/^[A-Za-z0-9._]{3,120}$/.test(pkg)) { toast('Nama paket tidak valid'); return; }
     askDelete($('manual-method').value, pkg);
   };
+
+  $('app-search').addEventListener('input', function () {
+    STATE.query = this.value.trim();
+    renderApps();
+  });
+  $('preset-search').addEventListener('input', function () {
+    STATE.presetQuery = this.value.trim().toLowerCase();
+    renderPresets();
+  });
+  $('preset-cat').addEventListener('change', function () {
+    STATE.presetCat = this.value;
+    renderPresets();
+  });
+  $('btn-preset-safe').onclick = batchDeleteSafe;
 
   // ---------- boot ----------
   async function boot() {
